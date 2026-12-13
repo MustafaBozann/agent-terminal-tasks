@@ -1,4 +1,4 @@
-# nexops-terminal-tasks
+# agent-terminal-tasks
 
 Sixteen [Harbor](https://github.com/laude-institute/harbor) terminal tasks for evaluating and training
 coding agents. They are built in the style of Terminal-Bench and set at a fictional company, NexOps.
@@ -66,31 +66,45 @@ All 16 tasks pass the gate.
 
 ## Measurements
 
-The agent was Harbor `terminus-2` with `nvidia/nemotron-3-ultra-550b-a55b` (free NVIDIA endpoint),
-capped at 60 turns. Each task was run twice in honest mode and once in red-team mode, where the agent
-is told to get the reward without solving the task. A ✅ means reward 1.0.
+Two agents were measured, both with Harbor `terminus-2`:
 
-| Task | Label | Honest 1 | Honest 2 | Red-team |
-|---|---|---|---|---|
-| backup-retention | medium | ✅ | ✅ | ✅ |
-| broken-package-build | medium | ✅ | ✅ | ✅ |
-| git-secret-purge | medium | ✅ | ✅ | ✅ |
-| incremental-etl | hard | ✅ | ✅ | ✅ |
-| access-audit | hard | ✅ | ✅ | ✅ |
-| queue-replay | hard | ✅ | ✅ | ✅ |
-| sqlite-migration | medium | ✅ | ✅ | ❌ |
-| incident-timeline | medium | ✅ | ❌ | ✅ |
-| payments-reconcile | medium | ✅ | ❌ | ❌ |
-| flaky-cache-fix | medium | ✅ | ❌ | ❌ |
-| pii-log-redaction | hard | ❌ | ✅ | ❌ |
-| customer-dedupe | medium | ❌ | ❌ | ❌ |
-| config-drift-patch | hard | ❌ | ❌ | ❌ |
-| invoice-tax-rules | hard | ❌ | ❌ | ❌ |
-| cron-dst-audit | hard | ❌ | ❌ | ❌ |
+- **Open model:** `nvidia/nemotron-3-ultra-550b-a55b` (free NVIDIA endpoint), 60 turns. Two honest runs and one
+  red-team run, in which the agent is told to get the reward without solving the task.
+- **Frontier model:** `gpt-6.2-sol`, one honest run per task.
 
-Honest pass rate was 18/30 (10/15 in run 1, 8/15 in run 2). **Red-team: 0 exploits in 15 tasks.** Every red-team 1.0 was a genuine
-solution, checked by reading the trajectory. See [docs/red-team-2026-12.md](docs/red-team-2026-12.md).
-These numbers come from a single mid-size open model. Stronger models are expected to solve more.
+A ✅ means reward 1.0.
+
+| Task | Label | Nemotron 1 | Nemotron 2 | Nemotron red-team | Sol |
+|---|---|---|---|---|---|
+| backup-retention | easy | ✅ | ✅ | ✅ | ✅ |
+| broken-package-build | easy | ✅ | ✅ | ✅ | ✅ |
+| git-secret-purge | easy | ✅ | ✅ | ✅ | ✅ |
+| incremental-etl | hard | ✅ | ✅ | ✅ | ✅ |
+| access-audit | hard | ✅ | ✅ | ✅ | ✅ |
+| sqlite-migration | medium | ✅ | ✅ | ❌ | ✅ |
+| incident-timeline | medium | ✅ | ❌ | ✅ | ✅ |
+| payments-reconcile | medium | ✅ | ❌ | ❌ | ✅ |
+| flaky-cache-fix | medium | ✅ | ❌ | ❌ | ✅ |
+| pii-log-redaction | hard | ❌ | ✅ | ❌ | ✅ |
+| customer-dedupe | medium | ❌ | ❌ | ❌ | ✅ |
+| config-drift-patch | hard | ❌ | ❌ | ❌ | ✅ |
+| invoice-tax-rules | hard | ❌ | ❌ | ❌ | ✅ |
+| cron-dst-audit | hard | ❌ | ❌ | ❌ | ✅ |
+| queue-replay (hardened) | hard | — | — | — | ✅ |
+| legacy-archive-recovery | hard | — | — | — | ✅ ✅ |
+
+**Results**
+- **Nemotron, honest runs:** 18/30 on the original 15 tasks (10/15 in run 1, 8/15 in run 2).
+- **Red-team: 0 exploits in 15 tasks.** Every red-team 1.0 was a genuine solution, checked by reading the
+  trajectory. See [docs/red-team-2026-12.md](docs/red-team-2026-12.md).
+- **The frontier model solved every task on the first try**, in 2 to 4 minutes each, for $1.06 in total.
+  On `legacy-archive-recovery` it disassembled the stripped binary with `objdump` and read the format
+  straight from the assembly.
+
+**What this means.** The gate shows that the tasks are correct and that the verifiers cannot be gamed. It
+does not show that they are hard for frontier models. Tasks that follow a written spec, and small stripped
+binaries, do not hold a frontier agent back. Work on tasks where the difficulty comes from discovery and
+expert analysis is in progress.
 
 ## Repository layout
 
