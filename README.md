@@ -1,19 +1,20 @@
 # nexops-terminal-tasks
 
-Fifteen [Harbor](https://github.com/laude-institute/harbor) terminal tasks for evaluating and training
+Sixteen [Harbor](https://github.com/laude-institute/harbor) terminal tasks for evaluating and training
 coding agents. They are built in the style of Terminal-Bench and set at a fictional company, NexOps.
 Each task is the kind of job an engineer is handed on a normal day: reconcile payments, fix a migration,
-purge a leaked key from git, audit IAM policies, replay a Kafka log. Each one is graded by a strict,
+purge a leaked key from git, audit IAM policies, replay a Kafka log, or reverse-engineer a dead
+vendor's archive format. Each one is graded by a strict,
 fail-closed verifier on inputs the agent never sees.
 
 **At a glance**
-- **15 tasks, 7 medium and 8 hard**, across data engineering, SRE, security, databases, finance and
-  software engineering. Expert time per task is 1.5 to 3 hours.
+- **16 tasks: 3 easy, 5 medium, 8 hard**, across data engineering, SRE, security, databases, finance,
+  software engineering and reverse engineering. Expert time per task is 1 to 4 hours.
 - **Graded on hidden data.** Every task has a generator. The agent's container is built with one seed
   and the verifier with another, so outputs cannot be hard-coded from the visible examples.
 - **Two independent reference solutions per task.** Both must score 1.0, and they are written
   differently (for example exact fractions vs. `Decimal`, or a reverse marker scan vs. forward buffering).
-- **145 mutants.** Each one is a plausible wrong solution that encodes a specific misreading of the
+- **142 mutants.** Each one is a plausible wrong solution that encodes a specific misreading of the
   spec. Every mutant must score 0. They live in `qa/variants/`.
 - **Agent code never runs as the grader.** The verifier runs in a separate container. Agent artifacts
   run as a fresh unprivileged uid that cannot read `/tests`, `/opt/nexops` (hidden inputs) or the
@@ -29,17 +30,18 @@ fail-closed verifier on inputs the agent never sees.
 | `incident-timeline` | SRE | medium | Incident report from five services' rotated logs: mixed formats and timezones, DST, continuation lines |
 | `sqlite-migration` | databases | medium | Fix a buggy SQLite v1→v2 migration: entity merge, constraints, idempotent, atomic refusal |
 | `customer-dedupe` | data | medium | Rule-based customer de-duplication with transitive clusters, 35k rows under a time limit |
-| `git-secret-purge` | security | medium | Remove a leaked AWS key pair from every branch, tag and merge while preserving the rest exactly |
-| `backup-retention` | SRE | medium | Restic-style retention: local-time buckets, ISO weeks at year end, DST, ties, pinned snapshots |
+| `git-secret-purge` | security | easy | Remove a leaked AWS key pair from every branch, tag and merge while preserving the rest exactly |
+| `backup-retention` | SRE | easy | Restic-style retention: local-time buckets, ISO weeks at year end, DST, ties, pinned snapshots |
 | `cron-dst-audit` | SRE | hard | Exact cron run times across DST: Vixie day matching, steps, names, `CRON_TZ`, skipped/repeated hours |
-| `broken-package-build` | software | medium | Repair a half-migrated src-layout package so it builds offline without changing API or tests |
+| `broken-package-build` | software | easy | Repair a half-migrated src-layout package so it builds offline without changing API or tests |
 | `pii-log-redaction` | security | hard | Streaming PII redaction with validated detectors and stable pseudonyms, lines larger than the memory limit |
 | `config-drift-patch` | SRE | hard | Kubernetes drift via a kubectl-style 3-way merge, emitted as minimal RFC 6902 patches |
 | `flaky-cache-fix` | software | medium | Fix a TTL/LRU cache that makes CI flaky: clock truncation, recency, invalidation races, typed keys |
 | `incremental-etl` | data eng. | hard | Incremental CDC ETL: ready markers, late and duplicate delivery, tombstones, atomic batches |
 | `invoice-tax-rules` | finance | hard | A written VAT policy to the cent: regimes, VAT-id checks, discounts, shipping split, rounding modes |
 | `access-audit` | security | hard | Audit IAM-style policies against least privilege, then repair them without breaking real usage |
-| `queue-replay` | data eng. | hard | Exactly-once replay of a transactional partitioned log: commit/abort visibility, dedupe, gaps, conflicts |
+| `queue-replay` | data eng. | hard | Exactly-once replay from a raw Kafka data directory: v2 record batches, CRC-32C, gzip, control batches, `read_committed` with the last stable offset |
+| `legacy-archive-recovery` | reverse eng. | hard | A stripped vendor packer binary and its archives, no docs: recover the format (LZ bitstream, keyed scrambling, block CRC) and write a byte-exact unpacker |
 
 ## Running a task
 
@@ -60,7 +62,7 @@ harbor run -p tasks/queue-replay -a terminus-2 -m <model> -e docker        # an 
 3. **No-op.** An empty attempt scores 0.
 4. **Every mutant scores 0**, with no harness exceptions.
 
-All 15 tasks pass the gate.
+All 16 tasks pass the gate.
 
 ## Measurements
 

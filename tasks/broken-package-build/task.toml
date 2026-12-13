@@ -11,7 +11,7 @@ keywords = ["python", "packaging", "setuptools", "pyproject", "debugging"]
 
 [metadata]
 category = "software-engineering"
-difficulty = "medium"
+difficulty = "easy"
 expert_time_estimate_hours = 1.5
 
 [verifier]

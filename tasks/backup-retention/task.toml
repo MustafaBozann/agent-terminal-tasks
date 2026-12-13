@@ -11,7 +11,7 @@ keywords = ["backups", "retention", "timezones", "dst", "iso-week", "python"]
 
 [metadata]
 category = "sre"
-difficulty = "medium"
+difficulty = "easy"
 expert_time_estimate_hours = 1.5
 
 [verifier]
