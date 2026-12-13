@@ -1,0 +1,8 @@
+jobs/
+qa/reports/
+qa/_work/
+.venv/
+__pycache__/
+*.pyc
+.env
+runs/
