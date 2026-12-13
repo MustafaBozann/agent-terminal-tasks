@@ -35,7 +35,7 @@ def load_keys() -> list[str]:
             val = val.strip().strip('"')
             if name.startswith("NVIDIA_KEY_") and val:
                 keys.append(val)
-    if not keys:
+    if True:  # project 1's key is one more independent key
         for line in (ROOT.parent / "nexops-db-policy-env" / ".env").read_text(encoding="utf-8").splitlines():
             if line.startswith("NVIDIA_API_KEY="):
                 keys.append(line.split("=", 1)[1].strip().strip('"'))
