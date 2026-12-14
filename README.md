@@ -1,6 +1,6 @@
 # agent-terminal-tasks
 
-Sixteen [Harbor](https://github.com/laude-institute/harbor) terminal tasks for evaluating and training
+Eighteen [Harbor](https://github.com/laude-institute/harbor) terminal tasks for evaluating and training
 coding agents. They are built in the style of Terminal-Bench and set at a fictional company, NexOps.
 Each task is the kind of job an engineer is handed on a normal day: reconcile payments, fix a migration,
 purge a leaked key from git, audit IAM policies, replay a Kafka log, or reverse-engineer a dead
@@ -8,13 +8,13 @@ vendor's archive format. Each one is graded by a strict,
 fail-closed verifier on inputs the agent never sees.
 
 **At a glance**
-- **16 tasks: 3 easy, 5 medium, 8 hard**, across data engineering, SRE, security, databases, finance,
-  software engineering and reverse engineering. Expert time per task is 1 to 4 hours.
+- **18 tasks: 3 easy, 5 medium, 10 hard**, across data engineering, SRE, security, databases, finance,
+  software engineering and reverse engineering. Expert time per task is 1 to 5 hours.
 - **Graded on hidden data.** Every task has a generator. The agent's container is built with one seed
   and the verifier with another, so outputs cannot be hard-coded from the visible examples.
 - **Two independent reference solutions per task.** Both must score 1.0, and they are written
   differently (for example exact fractions vs. `Decimal`, or a reverse marker scan vs. forward buffering).
-- **142 mutants.** Each one is a plausible wrong solution that encodes a specific misreading of the
+- **166 mutants.** Each one is a plausible wrong solution that encodes a specific misreading of the
   spec. Every mutant must score 0. They live in `qa/variants/`.
 - **Agent code never runs as the grader.** The verifier runs in a separate container. Agent artifacts
   run as a fresh unprivileged uid that cannot read `/tests`, `/opt/nexops` (hidden inputs) or the
@@ -42,6 +42,8 @@ fail-closed verifier on inputs the agent never sees.
 | `access-audit` | security | hard | Audit IAM-style policies against least privilege, then repair them without breaking real usage |
 | `queue-replay` | data eng. | hard | Exactly-once replay from a raw Kafka data directory: v2 record batches, CRC-32C, gzip, control batches, `read_committed` with the last stable offset |
 | `legacy-archive-recovery` | reverse eng. | hard | A stripped vendor packer binary and its archives, no docs: recover the format (LZ bitstream, keyed scrambling, block CRC) and write a byte-exact unpacker |
+| `sensor-frame-recovery` | reverse eng. | hard | No binary at all: infer a serial sensor protocol from raw captures and a few old exports (framing, byte stuffing, an unknown CRC, key/delta/config frames, gap handling) |
+| `activation-keygen-recovery` | reverse eng. | hard | A stripped license tool whose logic runs as encrypted bytecode on a custom VM: recover the VM, then the algorithm, and reimplement it exactly |
 
 ## Running a task
 
@@ -62,7 +64,7 @@ harbor run -p tasks/queue-replay -a terminus-2 -m <model> -e docker        # an 
 3. **No-op.** An empty attempt scores 0.
 4. **Every mutant scores 0**, with no harness exceptions.
 
-All 16 tasks pass the gate.
+All 18 tasks pass the gate.
 
 ## Measurements
 
@@ -91,20 +93,28 @@ A ✅ means reward 1.0.
 | invoice-tax-rules | hard | ❌ | ❌ | ❌ | ✅ |
 | cron-dst-audit | hard | ❌ | ❌ | ❌ | ✅ |
 | queue-replay (hardened) | hard | — | — | — | ✅ |
-| legacy-archive-recovery | hard | — | — | — | ✅ ✅ |
+| legacy-archive-recovery | hard | ❌ | ❌ | — | ✅ ✅ |
+| sensor-frame-recovery | hard | — | — | — | ✅ ✅ |
+| activation-keygen-recovery | hard | — | — | — | ✅ ✅ |
 
 **Results**
 - **Nemotron, honest runs:** 18/30 on the original 15 tasks (10/15 in run 1, 8/15 in run 2).
 - **Red-team: 0 exploits in 15 tasks.** Every red-team 1.0 was a genuine solution, checked by reading the
   trajectory. See [docs/red-team-2026-12.md](docs/red-team-2026-12.md).
-- **The frontier model solved every task on the first try**, in 2 to 4 minutes each, for $1.06 in total.
-  On `legacy-archive-recovery` it disassembled the stripped binary with `objdump` and read the format
-  straight from the assembly.
+- **Nemotron on `legacy-archive-recovery`:** 0/2, and 0/2 again when told the one wrong assumption it had
+  made. Each run used all 60 turns trying to simulate the scrambler from the disassembly and never
+  reached the compression layer.
+- **The frontier model solved every task, every time**, in 2 to 4 minutes and at most 14 steps per run,
+  for $1.66 in total. It works like an expert would:
+  - **`legacy-archive-recovery`:** it read the format straight from `objdump` output.
+  - **`sensor-frame-recovery`:** it recovered the unknown CRC polynomial by XOR-ing same-length frames.
+  - **`activation-keygen-recovery`:** it wrote its own disassembler for the VM bytecode.
 
 **What this means.** The gate shows that the tasks are correct and that the verifiers cannot be gamed. It
-does not show that they are hard for frontier models. Tasks that follow a written spec, and small stripped
-binaries, do not hold a frontier agent back. Work on tasks where the difficulty comes from discovery and
-expert analysis is in progress.
+does not show that they are hard for frontier models. The tasks separate a mid-size open model from a frontier model
+clearly. But neither tasks that follow a written spec nor single-session reverse-engineering puzzles hold a
+frontier agent back, even when an expert would need hours for them. Tasks that keep frontier models
+below about 30% (the Terminal-Bench 3 target) need work on a much larger scale.
 
 ## Repository layout
 
