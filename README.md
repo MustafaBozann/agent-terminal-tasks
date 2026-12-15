@@ -1,5 +1,19 @@
 # agent-terminal-tasks
 
+> Part of a series of four agent environments, built in this order: 1. [ecommerce-returns-policy-env](https://github.com/MustafaBozann/ecommerce-returns-policy-env) (policy-following and reward hacking) → **2. agent-terminal-tasks** (Harbor terminal tasks for coding agents) → 3. [mcp-office-agent-benchmark](https://github.com/MustafaBozann/mcp-office-agent-benchmark) (multi-app office work over MCP) → 4. [finance-ops-agent-gym](https://github.com/MustafaBozann/finance-ops-agent-gym) (finance back-office RL gym).
+
+**Why I built this.** Terminal tasks in the Terminal-Bench / Harbor format are one of the main things AI labs
+buy to train and evaluate coding agents. I built 18 of them to learn the format end to end, and to find out
+what actually makes a task hard: following a long spec, grading on hidden data, or reverse engineering.
+
+**How it went.** The quality machinery held. Every task passes a gate of two independent reference
+solutions, 166 mutants and a no-op. A red-team run, in which the agent was told to cheat, found 0 exploits.
+The difficulty did not hold. A free open model solved 18 of 30 runs. GPT-6.2 Sol solved every task, every
+time, for $1.66 in total, including three reverse-engineering tasks. That result shaped the next two
+projects: spec-following and puzzle-sized reverse engineering do not hold a frontier agent back. Volume does
+(see [mcp-office-agent-benchmark](https://github.com/MustafaBozann/mcp-office-agent-benchmark)).
+
+
 Eighteen [Harbor](https://github.com/laude-institute/harbor) terminal tasks for evaluating and training
 coding agents. They are built in the style of Terminal-Bench and set at a fictional company, NexOps.
 Each task is the kind of job an engineer is handed on a normal day: reconcile payments, fix a migration,
@@ -115,6 +129,16 @@ does not show that they are hard for frontier models. The tasks separate a mid-s
 clearly. But neither tasks that follow a written spec nor single-session reverse-engineering puzzles hold a
 frontier agent back, even when an expert would need hours for them. Tasks that keep frontier models
 below about 30% (the Terminal-Bench 3 target) need work on a much larger scale.
+
+## What we found in our own pipeline, and how we fixed it
+
+| Problem | How we found it | Fix |
+|---|---|---|
+| The oracle of `broken-package-build` failed only in the verifier image: `python3-pip` silently pulled in `python3-wheel` locally, and the verifier image lacked it | Quality gate, oracle stage | Both images install the same explicit package set. Local checks now use exactly the verifier's apt set |
+| The `regex_unescaped` mutant of `access-audit` did not run to completion, so the gate could not score it | Quality gate, mutant stage | The mutant runs to completion and scores 0, as every mutant must |
+| The tasks were easier than labelled: Sol solved all 15 original tasks at the first attempt | Frontier-model run | `queue-replay` now reads a raw Kafka v2 data directory (CRC-32C, gzip, control batches, `read_committed`) with 10 new mutants. Three tasks were relabelled easy |
+| The free NVIDIA endpoint allows about 2 concurrent agent runs; 4 parallel trials died with HTTP 429 | Measurement runs | Trials run at most 2 at a time |
+| "Hard" reverse-engineering tasks (a stripped C packer, an unknown CRC, a custom VM) were each solved by Sol in 3–4 minutes | Frontier-model run | Documented as a finding (above), not hidden. The next projects use volume instead of puzzles |
 
 ## Repository layout
 
