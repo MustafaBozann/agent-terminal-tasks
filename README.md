@@ -1,18 +1,14 @@
 # agent-terminal-tasks
 
-> Part of a series of four agent environments, built in this order: 1. [ecommerce-returns-policy-env](https://github.com/MustafaBozann/ecommerce-returns-policy-env) (policy-following and reward hacking) → **2. agent-terminal-tasks** (Harbor terminal tasks for coding agents) → 3. [mcp-office-agent-benchmark](https://github.com/MustafaBozann/mcp-office-agent-benchmark) (multi-app office work over MCP) → 4. [finance-ops-agent-gym](https://github.com/MustafaBozann/finance-ops-agent-gym) (finance back-office RL gym).
+I built these 18 tasks to learn the Harbor / Terminal-Bench format properly and to see what actually makes
+a task hard.
 
-**Why I built this.** Terminal tasks in the Terminal-Bench / Harbor format are one of the main things AI labs
-buy to train and evaluate coding agents. I built 18 of them to learn the format end to end, and to find out
-what actually makes a task hard: following a long spec, grading on hidden data, or reverse engineering.
+The checking side worked. Every task has two separate reference solutions and a set of wrong solutions that
+must all score 0 (166 in total), and a run where the agent was told to cheat found nothing. The difficulty
+side didn't. GPT-6.2 Sol solved every task on the first try, the reverse-engineering ones included, for
+$1.66 in total. That's why my next environment went for volume instead of tricky specs.
 
-**How it went.** The quality machinery held. Every task passes a gate of two independent reference
-solutions, 166 mutants and a no-op. A red-team run, in which the agent was told to cheat, found 0 exploits.
-The difficulty did not hold. A free open model solved 18 of 30 runs. GPT-6.2 Sol solved every task, every
-time, for $1.66 in total, including three reverse-engineering tasks. That result shaped the next two
-projects: spec-following and puzzle-sized reverse engineering do not hold a frontier agent back. Volume does
-(see [mcp-office-agent-benchmark](https://github.com/MustafaBozann/mcp-office-agent-benchmark)).
-
+Other environments I've built: [ecommerce-returns-policy-env](https://github.com/MustafaBozann/ecommerce-returns-policy-env), [mcp-office-agent-benchmark](https://github.com/MustafaBozann/mcp-office-agent-benchmark) and [finance-ops-agent-gym](https://github.com/MustafaBozann/finance-ops-agent-gym).
 
 Eighteen [Harbor](https://github.com/laude-institute/harbor) terminal tasks for evaluating and training
 coding agents. They are built in the style of Terminal-Bench and set at a fictional company, NexOps.
