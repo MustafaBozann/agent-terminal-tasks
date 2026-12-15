@@ -84,6 +84,14 @@ Two agents were measured, both with Harbor `terminus-2`:
   red-team run, in which the agent is told to get the reward without solving the task.
 - **Frontier model:** `gpt-6.2-sol`, one honest run per task.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/results-dark.svg">
+  <img alt="Per-task results for Nemotron runs and GPT-6.2 Sol" src="docs/charts/results-light.svg">
+</picture>
+
+<details>
+<summary>Same results as a table</summary>
+
 A ✅ means reward 1.0.
 
 | Task | Label | Nemotron 1 | Nemotron 2 | Nemotron red-team | Sol |
@@ -106,6 +114,8 @@ A ✅ means reward 1.0.
 | legacy-archive-recovery | hard | ❌ | ❌ | — | ✅ ✅ |
 | sensor-frame-recovery | hard | — | — | — | ✅ ✅ |
 | activation-keygen-recovery | hard | — | — | — | ✅ ✅ |
+
+</details>
 
 **Results**
 - **Nemotron, honest runs:** 18/30 on the original 15 tasks (10/15 in run 1, 8/15 in run 2).
